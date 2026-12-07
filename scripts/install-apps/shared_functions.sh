@@ -445,24 +445,64 @@ install_chrome(){
 
 
 # COMM GUI
-install_thunderbird(){
+
+install_thunderbird() {
   local force="${1:-false}"
-  if [[ "$force" == "true" ]] || ! command_exists thunderbird; then
-    TB_VERSION="145.0"
-    TB_URL="https://download.mozilla.org/?product=thunderbird-${TB_VERSION}-SSL&os=linux64&lang=pt-BR"
-    TB_PACKAGE="thunderbird.tar.xz"
-    wget "${TB_URL}" -O $TB_PACKAGE
-    sudo tar -xJf $TB_PACKAGE -C /opt/
-    sudo ln -s /opt/thunderbird/thunderbird /usr/local/bin/thunderbird
-    rm $TB_PACKAGE
+  local keyring="/etc/apt/keyrings/packages.mozilla.org.asc"
+  local sources="/etc/apt/sources.list.d/thunderbird.sources"
+  local preferences="/etc/apt/preferences.d/thunderbird"
+
+  if [[ "$force" == "true" ]] ||
+     [[ ! -f "$sources" ]] ||
+     ! dpkg -s thunderbird 2>/dev/null | grep -q '^Status: install ok installed$'; then
+
+    sudo install -d -m 0755 /etc/apt/keyrings
+
+    # Import Mozilla signing key
+    wget -qO- https://packages.mozilla.org/apt/repo-signing-key.gpg |
+      sudo tee "$keyring" > /dev/null
+
+    # Verify signing key
+    local fingerprint
+    fingerprint=$(gpg --show-keys --with-colons "$keyring" |
+      awk -F: '$1 == "fpr" {print $10; exit}')
+
+    if [[ "$fingerprint" != "35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3" ]]; then
+      echo "  >> Invalid Mozilla signing key <<"
+      return 1
+    fi
+
+    # Configure Mozilla APT repository
+    sudo tee "$sources" > /dev/null <<EOF
+Types: deb
+URIs: https://packages.mozilla.org/apt
+Suites: thunderbird-deb
+Components: main
+Signed-By: $keyring
+EOF
+
+    # Prioritize Mozilla packages over Ubuntu Snap
+    sudo tee "$preferences" > /dev/null <<'EOF'
+Package: thunderbird*
+Pin: origin packages.mozilla.org
+Pin-Priority: 1000
+EOF
+
+    # Install or upgrade Thunderbird
+    sudo apt-get update || return 1
+    sudo apt-get install -y thunderbird || return 1
+
+    # Remove legacy symbolic link
+    if [[ -L /usr/local/bin/thunderbird ]] &&
+       [[ "$(readlink /usr/local/bin/thunderbird)" == "/opt/thunderbird/thunderbird" ]]; then
+      sudo unlink /usr/local/bin/thunderbird || return 1
+    fi
+
+    hash -r
 
   else
     echo "  >> thunderbird is already installed <<"
   fi
-
-  mkdir -p ~/.local/share/applications
-  stow -d ~/system-setup/dotfiles -t ~/ thunderbird
-
 }
 
 
@@ -524,13 +564,39 @@ install_brave(){
   fi
 }
 
-install_spotify(){
+install_spotify() {
   local force="${1:-false}"
-  if [[ "$force" == "true" ]] || ! command_exists spotify-client; then
-    curl -sS https://download.spotify.com/debian/pubkey_C85668DF69375001.gpg | gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/spotify.gpg
-    echo "deb https://repository.spotify.com stable non-free" | tee /etc/apt/sources.list.d/spotify.list
+  local keyring="/etc/apt/keyrings/spotify.asc"
+  local sources="/etc/apt/sources.list.d/spotify.sources"
+  local key_url="https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc"
 
-    sudo apt-get update && sudo apt-get install spotify-client -y
+  if [[ "$force" == "true" ]] ||
+     ! command_exists spotify ||
+     [[ ! -f "$sources" ]] ||
+     [[ ! -f "$keyring" ]]; then
+
+    # Install repository signing key
+    sudo install -d -m 0755 /etc/apt/keyrings || return 1
+    sudo curl -fsSL "$key_url" -o "$keyring" || return 1
+    sudo chmod 644 "$keyring" || return 1
+
+    # Configure APT repository
+    sudo tee "$sources" > /dev/null <<EOF
+Types: deb
+URIs: https://repository.spotify.com/
+Suites: stable
+Components: non-free
+Architectures: amd64
+Signed-By: $keyring
+EOF
+
+    # Remove legacy repository and signing key
+    sudo rm -f /etc/apt/sources.list.d/spotify.list
+    sudo rm -f /etc/apt/trusted.gpg.d/spotify.gpg
+
+    # Install or upgrade Spotify
+    sudo apt-get update || return 1
+    sudo apt-get install -y spotify-client || return 1
 
   else
     echo "  >> spotify-client is already installed <<"
@@ -967,3 +1033,43 @@ install_vegeta(){
 }
 
 
+
+
+install_claude_desktop() {
+    local force="${1:-}"
+    local package="claude-desktop"
+    local keyring="/usr/share/keyrings/claude-desktop-archive-keyring.asc"
+    local sources="/etc/apt/sources.list.d/claude-desktop.list"
+    local fingerprint="31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
+
+    if ! command -v claude-desktop >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+        sudo apt-get install -y curl gnupg || return 1
+
+        sudo curl -fsSL \
+            https://downloads.claude.ai/claude-desktop/key.asc \
+            -o "$keyring" || return 1
+
+        if [[ "$(gpg --show-keys --with-colons "$keyring" |
+            awk -F: '$1 == "fpr" {print $10; exit}')" != "$fingerprint" ]]; then
+            echo ">> Invalid Claude Desktop signing key <<"
+            return 1
+        fi
+
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=${keyring}] https://downloads.claude.ai/claude-desktop/apt/stable stable main" |
+            sudo tee "$sources" >/dev/null || return 1
+
+        sudo apt-get update || return 1
+        sudo apt-get install -y "$package" || return 1
+    else
+        echo ">> Claude Desktop is already installed <<"
+    fi
+}
+
+
+install_claude_cli() {
+    local force="${1:-}"
+
+    if ! command -v claude >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+    curl -fsSL https://claude.ai/install.sh | bash
+    fi
+}
