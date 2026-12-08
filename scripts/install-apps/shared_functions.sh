@@ -11,7 +11,7 @@ is_flatpak_installed() {
 
   local FLATPAK_ID="$1"
 
-  if flatpak info "$FLATPAK_ID" &> /dev/null; then
+  if flatpak info "$FLATPAK_ID" &>/dev/null; then
     return 0
   else
     return 1
@@ -23,26 +23,25 @@ is_appimage_installed() {
 
   # Verifica arquivos .AppImage em diretórios comuns
   if find ~ ~/.local/bin ~/Downloads -path "$HOME/onedrive_local/*" -prune -o -type f -iname "${app_name}.AppImage" 2>/dev/null | grep -q .; then
-    return 0  # true
+    return 0 # true
   fi
 
   # Verifica atalhos .desktop contendo o nome
   if grep -i "${app_name}" ~/.local/share/applications/*.desktop 2>/dev/null | grep -q .; then
-    return 0  # true
+    return 0 # true
   fi
 
   # Verifica no PATH
   if command -v "$app_name" >/dev/null 2>&1; then
-    return 0  # true
+    return 0 # true
   fi
 
-  return 1  # false
+  return 1 # false
 }
-
 
 # DEV CLI
 
-install_go(){
+install_go() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists go; then
     GO_VERSION="1.24.4"
@@ -54,7 +53,7 @@ install_go(){
   fi
 }
 
-install_gke_gcloud_auth_plugin(){
+install_gke_gcloud_auth_plugin() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists gke-gcloud-auth-plugin; then
     sudo apt install google-cloud-cli-gke-gcloud-auth-plugin -y
@@ -63,7 +62,7 @@ install_gke_gcloud_auth_plugin(){
   fi
 }
 
-install_terraform(){
+install_terraform() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists terraform; then
     TERRAFORM_VERSION="1.12.2"
@@ -78,7 +77,7 @@ install_terraform(){
   fi
 }
 
-install_terragrunt(){
+install_terragrunt() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists terragrunt; then
     GO_VERSION="1.24.4"
@@ -90,7 +89,7 @@ install_terragrunt(){
   fi
 }
 
-install_kubectl(){
+install_kubectl() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists kubectl; then
     KUBECTL_VERSION="v1.35.9"
@@ -102,7 +101,7 @@ install_kubectl(){
   fi
 }
 
-install_az_cli(){
+install_az_cli() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists az; then
     curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
@@ -111,12 +110,12 @@ install_az_cli(){
   fi
 }
 
-install_helm(){
+install_helm() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists helm; then
     HELM_VERSION="v3.18.3"
     curl -L "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" -o "helm-linux-amd64.tar.gz"
-    tar  -xzvf "helm-linux-amd64.tar.gz"
+    tar -xzvf "helm-linux-amd64.tar.gz"
     sudo install -o root -g root -m 0755 ./linux-amd64/helm /usr/local/bin/helm
     rm "helm-linux-amd64.tar.gz"
     rm -rf ./linux-amd64
@@ -125,12 +124,12 @@ install_helm(){
   fi
 }
 
-install_helm4(){
+install_helm4() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists helm4; then
     HELM_VERSION="v4.2.1"
     curl -L "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" -o "helm-linux-amd64.tar.gz"
-    tar  -xzvf "helm-linux-amd64.tar.gz"
+    tar -xzvf "helm-linux-amd64.tar.gz"
     sudo install -o root -g root -m 0755 ./linux-amd64/helm /usr/local/bin/helm4
     rm "helm-linux-amd64.tar.gz"
     rm -rf ./linux-amd64
@@ -139,7 +138,7 @@ install_helm4(){
   fi
 }
 
-install_gcloud(){
+install_gcloud() {
   local force="${1:-false}"
 
   if [[ "$force" == "true" ]] || ! command_exists gcloud; then
@@ -160,7 +159,7 @@ install_gcloud(){
   fi
 }
 
-install_cloud_sql_proxy(){
+install_cloud_sql_proxy() {
   local force="${1:-false}"
 
   if [[ "$force" == "true" ]] || ! command_exists cloud-sql-proxy; then
@@ -184,9 +183,7 @@ install_cloud_sql_proxy(){
   fi
 }
 
-
-
-install_aws_cli(){
+install_aws_cli() {
   local force="${1:-false}"
 
   if [[ "$force" == "true" ]] || ! command_exists aws; then
@@ -201,7 +198,7 @@ install_aws_cli(){
   fi
 }
 
-install_docker(){
+install_docker() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists docker; then
     # Variáveis para caminhos de arquivo
@@ -221,7 +218,7 @@ install_docker(){
     fi
 
     if ! sudo grep -qF "$DOCKER_REPO_LINE" "$DOCKER_REPO_FILE"; then
-      echo "$DOCKER_REPO_LINE" | sudo tee "$DOCKER_REPO_FILE" > /dev/null
+      echo "$DOCKER_REPO_LINE" | sudo tee "$DOCKER_REPO_FILE" >/dev/null
     fi
 
     sudo apt-get update && sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin -y
@@ -231,8 +228,8 @@ install_docker(){
   fi
 }
 
-config_docker_groups(){
-  if ! getent group docker > /dev/null; then
+config_docker_groups() {
+  if ! getent group docker >/dev/null; then
     sudo groupadd docker
   else
     echo "  >> 'docker' group already exists <<"
@@ -246,12 +243,12 @@ config_docker_groups(){
   fi
 }
 
-install_kubens(){
+install_kubens() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists kubens; then
     KUBENS_VERSION=v0.9.5
     curl -L "https://github.com/ahmetb/kubectx/releases/download/${KUBENS_VERSION}/kubens_${KUBENS_VERSION}_linux_x86_64.tar.gz" -o "kubens.tar.gz"
-    tar  -xzvf "kubens.tar.gz"
+    tar -xzvf "kubens.tar.gz"
     sudo install -o root -g root -m 0755 kubens /usr/local/bin/kubens
     rm ./kubens.tar.gz ./kubens
   else
@@ -259,12 +256,12 @@ install_kubens(){
   fi
 }
 
-install_kubectx(){
+install_kubectx() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists kubectx; then
     KUBECTX_VERSION=v0.9.5
     curl -L "https://github.com/ahmetb/kubectx/releases/download/${KUBECTX_VERSION}/kubectx_${KUBECTX_VERSION}_linux_x86_64.tar.gz" -o "kubectx.tar.gz"
-    tar  -xzvf "kubectx.tar.gz"
+    tar -xzvf "kubectx.tar.gz"
     sudo install -o root -g root -m 0755 kubectx /usr/local/bin/kubectx
     rm ./kubectx.tar.gz ./kubectx
   else
@@ -272,7 +269,7 @@ install_kubectx(){
   fi
 }
 
-install_kind(){
+install_kind() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists kind; then
     KIND_VERSION=v0.29.0
@@ -284,7 +281,7 @@ install_kind(){
   fi
 }
 
-install_k3d(){
+install_k3d() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists k3d; then
     K3D_VERSION=v5.8.3
@@ -298,9 +295,7 @@ install_k3d(){
   fi
 }
 
-
-
-install_k6(){
+install_k6() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists k6; then
     K6_VERSION=v1.1.0
@@ -316,7 +311,7 @@ install_k6(){
 
 # DEV GUI
 
-install_vscode_deb(){
+install_vscode_deb() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists code; then
     VSCODE_VERSION=stable
@@ -328,7 +323,7 @@ install_vscode_deb(){
   fi
 }
 
-install_chatgpt_desktop(){
+install_chatgpt_desktop() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists chatgpt; then
     CODEX_VERSION=latest
@@ -341,7 +336,7 @@ install_chatgpt_desktop(){
   fi
 }
 
-install_vscode(){
+install_vscode() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists code; then
     echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
@@ -354,14 +349,14 @@ install_vscode(){
     sudo install -d -m 0755 "$MS_KEYRING_DIR"
 
     if [ ! -f "$MS_KEYRING_FILE" ] || ! sudo gpg --no-default-keyring --keyring "$MS_KEYRING_FILE" --list-keys >/dev/null 2>&1; then
-      wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor | sudo tee "$MS_KEYRING_FILE" > /dev/null
+      wget -qO- https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor | sudo tee "$MS_KEYRING_FILE" >/dev/null
       sudo chmod a+r "$MS_KEYRING_FILE" # Garante que as permissões estejam corretas
     else
       echo "  >> Microsoft GPG key already validated <<"
     fi
 
     if ! sudo grep -qF "$VSCODE_REPO_LINE" "$VSCODE_REPO_FILE"; then
-      echo "$VSCODE_REPO_LINE" | sudo tee "$VSCODE_REPO_FILE" > /dev/null
+      echo "$VSCODE_REPO_LINE" | sudo tee "$VSCODE_REPO_FILE" >/dev/null
     else
       echo "  >> VSCode repo already configured <<"
     fi
@@ -376,8 +371,7 @@ install_vscode(){
   fi
 }
 
-
-install_sql_beekeeper(){
+install_sql_beekeeper() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists beekeeper-studio; then
     BEEKEEPER_VERSION=5.2.12
@@ -389,7 +383,7 @@ install_sql_beekeeper(){
   fi
 }
 
-install_mongodb_compass(){
+install_mongodb_compass() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists mongodb-compass; then
     COMPASS_VERSION=1.46.5
@@ -401,26 +395,25 @@ install_mongodb_compass(){
   fi
 }
 
-install_httpie(){
+install_httpie() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists httpie; then
     HTTP_REPO_FILE="/etc/apt/sources.list.d/httpie.list"
     HTTP_REPO_LINE="deb [arch=amd64 signed-by=/usr/share/keyrings/httpie.gpg] https://packages.httpie.io/deb ./"
     if ! sudo grep -qF "$HTTP_REPO_LINE" "$HTTP_REPO_FILE"; then
-      echo "$HTTP_REPO_LINE" | sudo tee "$HTTP_REPO_FILE" > /dev/null
+      echo "$HTTP_REPO_LINE" | sudo tee "$HTTP_REPO_FILE" >/dev/null
     fi
 
     curl -SsL https://packages.httpie.io/deb/KEY.gpg | sudo gpg --dearmor -o /usr/share/keyrings/httpie.gpg
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/httpie.gpg] https://packages.httpie.io/deb ./" | sudo tee /etc/apt/sources.list.d/httpie.list > /dev/null
-    sudo apt update &&  sudo apt install httpie -y
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/httpie.gpg] https://packages.httpie.io/deb ./" | sudo tee /etc/apt/sources.list.d/httpie.list >/dev/null
+    sudo apt update && sudo apt install httpie -y
 
   else
     echo "  >> httpie is already installed <<"
   fi
 }
 
-
-install_ardm(){
+install_ardm() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists another-redis-desktop-manager; then
     sudo snap install another-redis-desktop-manager
@@ -432,17 +425,16 @@ install_ardm(){
 
 # INTERNET GUI
 
-install_chrome(){
+install_chrome() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists google-chrome; then
-  curl -L https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o google-chrome.deb
-  sudo dpkg -i google-chrome.deb
-  rm google-chrome.deb
+    curl -L https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o google-chrome.deb
+    sudo dpkg -i google-chrome.deb
+    rm google-chrome.deb
   else
     echo "  >> google-chrome is already installed <<"
   fi
 }
-
 
 # COMM GUI
 
@@ -453,14 +445,14 @@ install_thunderbird() {
   local preferences="/etc/apt/preferences.d/thunderbird"
 
   if [[ "$force" == "true" ]] ||
-     [[ ! -f "$sources" ]] ||
-     ! dpkg -s thunderbird 2>/dev/null | grep -q '^Status: install ok installed$'; then
+    [[ ! -f "$sources" ]] ||
+    ! dpkg -s thunderbird 2>/dev/null | grep -q '^Status: install ok installed$'; then
 
     sudo install -d -m 0755 /etc/apt/keyrings
 
     # Import Mozilla signing key
     wget -qO- https://packages.mozilla.org/apt/repo-signing-key.gpg |
-      sudo tee "$keyring" > /dev/null
+      sudo tee "$keyring" >/dev/null
 
     # Verify signing key
     local fingerprint
@@ -473,7 +465,7 @@ install_thunderbird() {
     fi
 
     # Configure Mozilla APT repository
-    sudo tee "$sources" > /dev/null <<EOF
+    sudo tee "$sources" >/dev/null <<EOF
 Types: deb
 URIs: https://packages.mozilla.org/apt
 Suites: thunderbird-deb
@@ -482,7 +474,7 @@ Signed-By: $keyring
 EOF
 
     # Prioritize Mozilla packages over Ubuntu Snap
-    sudo tee "$preferences" > /dev/null <<'EOF'
+    sudo tee "$preferences" >/dev/null <<'EOF'
 Package: thunderbird*
 Pin: origin packages.mozilla.org
 Pin-Priority: 1000
@@ -494,7 +486,7 @@ EOF
 
     # Remove legacy symbolic link
     if [[ -L /usr/local/bin/thunderbird ]] &&
-       [[ "$(readlink /usr/local/bin/thunderbird)" == "/opt/thunderbird/thunderbird" ]]; then
+      [[ "$(readlink /usr/local/bin/thunderbird)" == "/opt/thunderbird/thunderbird" ]]; then
       sudo unlink /usr/local/bin/thunderbird || return 1
     fi
 
@@ -505,17 +497,16 @@ EOF
   fi
 }
 
-
-install_ms_teams(){
+install_ms_teams() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists teams-for-linux; then
-  sudo snap install teams-for-linux
+    sudo snap install teams-for-linux
   else
     echo "  >> teams-for-linux is already installed <<"
   fi
 }
 
-install_ferdium(){
+install_ferdium() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists ferdium; then
     FERDIUM_VERSION=7.2.3 #7.1.1
@@ -535,7 +526,7 @@ install_ferdium(){
   stow -d ~/system-setup/dotfiles -t ~/ ferdium
 }
 
-install_csvlens(){
+install_csvlens() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists csvlens; then
     CSVLENS_VERSION=0.15.1
@@ -549,10 +540,9 @@ install_csvlens(){
   fi
 }
 
-
 ## BASE
 
-install_brave(){
+install_brave() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists brave-browser; then
     curl -fsSLo /usr/share/keyrings/brave-browser-archive-keyring.gpg https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
@@ -571,9 +561,9 @@ install_spotify() {
   local key_url="https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc"
 
   if [[ "$force" == "true" ]] ||
-     ! command_exists spotify ||
-     [[ ! -f "$sources" ]] ||
-     [[ ! -f "$keyring" ]]; then
+    ! command_exists spotify ||
+    [[ ! -f "$sources" ]] ||
+    [[ ! -f "$keyring" ]]; then
 
     # Install repository signing key
     sudo install -d -m 0755 /etc/apt/keyrings || return 1
@@ -581,7 +571,7 @@ install_spotify() {
     sudo chmod 644 "$keyring" || return 1
 
     # Configure APT repository
-    sudo tee "$sources" > /dev/null <<EOF
+    sudo tee "$sources" >/dev/null <<EOF
 Types: deb
 URIs: https://repository.spotify.com/
 Suites: stable
@@ -603,7 +593,7 @@ EOF
   fi
 }
 
-install_mmex(){
+install_mmex() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists mmex; then
     MMEX_VERSION=1.9.4
@@ -617,29 +607,27 @@ install_mmex(){
   fi
 }
 
-
-
-configure_zsh(){
+configure_zsh() {
   DESIRED_SHELL=$(which zsh)
 
   if [ "$SHELL" != "$DESIRED_SHELL" ]; then
-      chsh -s "$DESIRED_SHELL"
+    chsh -s "$DESIRED_SHELL"
   else
-      echo "  >> zsh is already configured <<"
+    echo "  >> zsh is already configured <<"
   fi
 
   if [ ! -d "$HOME/.oh-my-zsh" ]; then
-      sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
   else
-      echo "  >> oh-my-zsh is already installed <<"
+    echo "  >> oh-my-zsh is already installed <<"
   fi
 }
 
-configure_dotfiles(){
+configure_dotfiles() {
   #git clone https://github.com/RRSantos/system-setup.git ~/system-setup
 
   if [[ -f ~/.zshrc ]]; then
-  rm ~/.zshrc
+    rm ~/.zshrc
   fi
   stow -d ~/system-setup/dotfiles -t ~/ zsh
 
@@ -660,32 +648,30 @@ configure_dotfiles(){
   stow -d ~/system-setup/dotfiles -t ~/ kitty
 }
 
-
-install_powerlevel10k(){
+install_powerlevel10k() {
   local force="${1:-false}"
   POWERLEVEL10K_DIR="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k"
   if [[ "$force" == "true" ]] || [ ! -d "$POWERLEVEL10K_DIR" ]; then
     git clone --depth=1 https://github.com/romkatv/powerlevel10k.git "$POWERLEVEL10K_DIR"
   else
-      echo "  >> Powerlevel10k is already installed <<"
+    echo "  >> Powerlevel10k is already installed <<"
   fi
 }
 
-
-install_fonts(){
+install_fonts() {
   FONT_DIR=$HOME/.local/share/fonts
   NF_VERSION=v3.4.0
   BASE_URL="https://github.com/ryanoasis/nerd-fonts/releases/download/${NF_VERSION}"
   FONTS=(
-      "FiraCode.zip"
-      "Inconsolata.zip"
-      "Meslo.zip"
-      "Mononoki.zip",
-      "RobotoMono.zip"
+    "FiraCode.zip"
+    "Inconsolata.zip"
+    "Meslo.zip"
+    "Mononoki.zip",
+    "RobotoMono.zip"
   )
 
   if [ ! -d "$FONT_DIR" ]; then
-      mkdir -p "$FONT_DIR"
+    mkdir -p "$FONT_DIR"
   fi
 
   for font_file in "${FONTS[@]}"; do
@@ -699,7 +685,7 @@ install_fonts(){
 
 }
 
-install_kitty(){
+install_kitty() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists kitty; then
     curl -L https://sw.kovidgoyal.net/kitty/installer.sh | sh /dev/stdin
@@ -710,13 +696,13 @@ install_kitty(){
     sed -i "s|Icon=kitty|Icon=$(readlink -f $HOME)/.local/kitty.app/share/icons/hicolor/256x256/apps/kitty.png|g" $HOME/.local/share/applications/kitty*.desktop
     sed -i "s|Exec=kitty|Exec=$(readlink -f $HOME)/.local/kitty.app/bin/kitty|g" $HOME/.local/share/applications/kitty*.desktop
     # Make xdg-terminal-exec (and hence desktop environments that support it use kitty)
-    echo 'kitty.desktop' > $HOME/.config/xdg-terminals.list
+    echo 'kitty.desktop' >$HOME/.config/xdg-terminals.list
   else
     echo "  >> kitty is already installed <<"
   fi
 }
 
-install_flameshot(){
+install_flameshot() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists flameshot; then
     sudo apt update && sudo apt install flameshot -y
@@ -726,7 +712,7 @@ install_flameshot(){
   fi
 }
 
-install_onlyoffice(){
+install_onlyoffice() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! is_flatpak_installed org.onlyoffice.desktopeditors; then
     flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -736,7 +722,7 @@ install_onlyoffice(){
   fi
 }
 
-install_evince(){
+install_evince() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists evince; then
     sudo apt install evince -y
@@ -746,12 +732,12 @@ install_evince(){
   fi
 }
 
-install_bruno(){
+install_bruno() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists bruno; then
     sudo mkdir -p /etc/apt/keyrings
     sudo apt update && sudo apt install gpg curl -y
-    curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" | gpg --dearmor | sudo tee /etc/apt/keyrings/bruno.gpg > /dev/null
+    curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" | gpg --dearmor | sudo tee /etc/apt/keyrings/bruno.gpg >/dev/null
     echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" | sudo tee /etc/apt/sources.list.d/bruno.list
     sudo apt update && sudo apt install bruno -y
   else
@@ -759,7 +745,7 @@ install_bruno(){
   fi
 }
 
-install_bitwarden(){
+install_bitwarden() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! is_flatpak_installed com.bitwarden.desktop; then
     flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -769,7 +755,7 @@ install_bitwarden(){
   fi
 }
 
-install_remmina(){
+install_remmina() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! is_flatpak_installed org.remmina.Remmina; then
     flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -779,7 +765,7 @@ install_remmina(){
   fi
 }
 
-install_joplin(){
+install_joplin() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! is_appimage_installed joplin; then
     sudo add-apt-repository -y universe
@@ -790,7 +776,7 @@ install_joplin(){
   fi
 }
 
-install_qownnotes(){
+install_qownnotes() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! is_flatpak_installed org.qownnotes.QOwnNotes; then
     flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
@@ -800,35 +786,36 @@ install_qownnotes(){
   fi
 }
 
-install_draw_io(){
+install_draw_io() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists drawio; then
-  curl -L https://github.com/jgraph/drawio-desktop/releases/download/v28.0.6/drawio-amd64-28.0.6.deb -o drawio-amd64.deb
-  sudo dpkg -i drawio-amd64.deb
-  rm drawio-amd64.deb
+    curl -L https://github.com/jgraph/drawio-desktop/releases/download/v28.0.6/drawio-amd64-28.0.6.deb -o drawio-amd64.deb
+    sudo dpkg -i drawio-amd64.deb
+    rm drawio-amd64.deb
   else
     echo "  >> drawio is already installed <<"
   fi
 }
 
-install_rclone(){
+install_rclone() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists rclone; then
-    sudo -v ; curl https://rclone.org/install.sh | sudo bash
+    sudo -v
+    curl https://rclone.org/install.sh | sudo bash
   else
     echo "  >> rclone is already installed <<"
   fi
 }
 
-install_onedrive_personal(){
+install_onedrive_personal() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists onedrive; then
-    wget -qO - https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_24.04/Release.key \
-    | gpg --dearmor \
-    | sudo tee /usr/share/keyrings/obs-onedrive.gpg > /dev/null
+    wget -qO - https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_24.04/Release.key |
+      gpg --dearmor |
+      sudo tee /usr/share/keyrings/obs-onedrive.gpg >/dev/null
 
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/obs-onedrive.gpg] https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_25.10/ ./" \
-    | sudo tee /etc/apt/sources.list.d/onedrive.list
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/obs-onedrive.gpg] https://download.opensuse.org/repositories/home:/npreining:/debian-ubuntu-onedrive/xUbuntu_25.10/ ./" |
+      sudo tee /etc/apt/sources.list.d/onedrive.list
 
     sudo apt update && sudo apt install libfuse2t64 -y
     sudo apt install --no-install-recommends --no-install-suggests onedrive -y
@@ -855,7 +842,7 @@ install_onedrive_personal(){
   stow -d ~/system-setup/dotfiles -t ~/ ondrive_gui
 }
 
-install_insync(){
+install_insync() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists insync; then
     INSYNC_VERSION=3.9.11.60043
@@ -867,10 +854,7 @@ install_insync(){
   fi
 }
 
-
-
-
-install_obsidian(){
+install_obsidian() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists obsidian; then
     OBSIDIAN_VERSION=1.9.14
@@ -883,9 +867,7 @@ install_obsidian(){
   fi
 }
 
-
-
-install_codium(){
+install_codium() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists codium; then
     CODIUM_VERSION=1.105.17075
@@ -898,7 +880,7 @@ install_codium(){
   fi
 }
 
-install_neovim(){
+install_neovim() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists /opt/nvim-linux-x86_64/bin/nvim; then
     NEOVIM_VERSION=0.11.5
@@ -919,7 +901,7 @@ install_neovim(){
   stow -d ~/system-setup/dotfiles -t ~/ nvim
 }
 
-install_redshift(){
+install_redshift() {
   sudo apt update && sudo apt install redshift redshift-gtk -y
 
   stow -d ~/system-setup/dotfiles -t ~/ redshift
@@ -931,8 +913,7 @@ install_redshift(){
 
 }
 
-
-install_eza(){
+install_eza() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists eza; then
     sudo mkdir -p /etc/apt/keyrings
@@ -945,7 +926,7 @@ install_eza(){
   fi
 }
 
-install_batcat(){
+install_batcat() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists batcat; then
     sudo apt install bat -y
@@ -954,7 +935,7 @@ install_batcat(){
   fi
 }
 
-install_yazi(){
+install_yazi() {
   local force="${1:-false}"
   sudo apt update && sudo apt install ffmpeg 7zip jq poppler-utils fd-find ripgrep fzf zoxide imagemagick -y
   if [[ "$force" == "true" ]] || ! command_exists yazi; then
@@ -968,13 +949,12 @@ install_yazi(){
   fi
 }
 
-install_dbeaver_ce(){
+install_dbeaver_ce() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists dbeaver-ce; then
     sudo wget -q -O - https://dbeaver.io/debs/dbeaver.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/dbeaver.gpg.key
     echo "deb [signed-by=/usr/share/keyrings/dbeaver.gpg.key] https://dbeaver.io/debs/dbeaver-ce /" | sudo tee /etc/apt/sources.list.d/dbeaver.list
     sudo apt-get update && sudo apt-get install dbeaver-ce -y
-
 
     # sudo apt update && sudo apt install dbeaver-ce -y
   else
@@ -982,7 +962,7 @@ install_dbeaver_ce(){
   fi
 }
 
-install_trivy(){
+install_trivy() {
   local force="${1:-false}"
   TRIVY_VERSION=0.75.0
   TRIVY_PACKAGE_NAME=trivy_Linux-64bit.deb
@@ -996,8 +976,7 @@ install_trivy(){
   fi
 }
 
-
-install_yq(){
+install_yq() {
   local force="${1:-false}"
 
   if [[ "$force" == "true" ]] || ! command_exists yq; then
@@ -1008,7 +987,7 @@ install_yq(){
   fi
 }
 
-install_istioctl(){
+install_istioctl() {
   local force="${1:-false}"
 
   if [[ "$force" == "true" ]] || ! command_exists istioctl; then
@@ -1020,7 +999,7 @@ install_istioctl(){
   fi
 }
 
-install_vegeta(){
+install_vegeta() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists vegeta; then
     VEGETA_VERSION="12.13.0"
@@ -1032,44 +1011,65 @@ install_vegeta(){
   fi
 }
 
-
-
-
 install_claude_desktop() {
-    local force="${1:-}"
-    local package="claude-desktop"
-    local keyring="/usr/share/keyrings/claude-desktop-archive-keyring.asc"
-    local sources="/etc/apt/sources.list.d/claude-desktop.list"
-    local fingerprint="31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
+  local force="${1:-}"
+  local package="claude-desktop"
+  local keyring="/usr/share/keyrings/claude-desktop-archive-keyring.asc"
+  local sources="/etc/apt/sources.list.d/claude-desktop.list"
+  local fingerprint="31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE"
 
-    if ! command -v claude-desktop >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
-        sudo apt-get install -y curl gnupg || return 1
+  if ! command -v claude-desktop >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+    sudo apt-get install -y curl gnupg || return 1
 
-        sudo curl -fsSL \
-            https://downloads.claude.ai/claude-desktop/key.asc \
-            -o "$keyring" || return 1
+    sudo curl -fsSL \
+      https://downloads.claude.ai/claude-desktop/key.asc \
+      -o "$keyring" || return 1
 
-        if [[ "$(gpg --show-keys --with-colons "$keyring" |
-            awk -F: '$1 == "fpr" {print $10; exit}')" != "$fingerprint" ]]; then
-            echo ">> Invalid Claude Desktop signing key <<"
-            return 1
-        fi
-
-        echo "deb [arch=$(dpkg --print-architecture) signed-by=${keyring}] https://downloads.claude.ai/claude-desktop/apt/stable stable main" |
-            sudo tee "$sources" >/dev/null || return 1
-
-        sudo apt-get update || return 1
-        sudo apt-get install -y "$package" || return 1
-    else
-        echo ">> Claude Desktop is already installed <<"
+    if [[ "$(gpg --show-keys --with-colons "$keyring" |
+      awk -F: '$1 == "fpr" {print $10; exit}')" != "$fingerprint" ]]; then
+      echo ">> Invalid Claude Desktop signing key <<"
+      return 1
     fi
-}
 
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=${keyring}] https://downloads.claude.ai/claude-desktop/apt/stable stable main" |
+      sudo tee "$sources" >/dev/null || return 1
+
+    sudo apt-get update || return 1
+    sudo apt-get install -y "$package" || return 1
+  else
+    echo ">> Claude Desktop is already installed <<"
+  fi
+}
 
 install_claude_cli() {
-    local force="${1:-}"
+  local force="${1:-}"
 
-    if ! command -v claude >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+  if ! command -v claude >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
     curl -fsSL https://claude.ai/install.sh | bash
-    fi
+  else
+    echo ">> Claude CLI is already installed <<"
+  fi
 }
+
+install_rtk() {
+  local force="${1:-}"
+
+  if ! command -v rtk >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+    curl -fsSL https://raw.githubusercontent.com/rtk-ai/rtk/master/install.sh | sh
+  else
+    echo ">> RTK is already installed <<"
+  fi
+}
+
+
+install_glab() {
+  local force="${1:-}"
+
+  if ! command -v glab >/dev/null 2>&1 || [[ "$force" == "force" ]]; then
+    sudo apt install glab
+  else
+    echo ">> glab is already installed <<"
+  fi
+}
+
+
