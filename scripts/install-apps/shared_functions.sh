@@ -39,6 +39,10 @@ is_appimage_installed() {
   return 1 # false
 }
 
+apply_dotfiles() {
+  stow -d "$HOME/system-setup/dotfiles" -t "$HOME" "$@"
+}
+
 # DEV CLI
 
 install_go() {
@@ -321,6 +325,8 @@ install_vscode_deb() {
   else
     echo "  >> vscode is already installed <<"
   fi
+
+  apply_dotfiles vscode
 }
 
 install_chatgpt_desktop() {
@@ -434,6 +440,8 @@ install_chrome() {
   else
     echo "  >> google-chrome is already installed <<"
   fi
+
+  apply_dotfiles chrome
 }
 
 # COMM GUI
@@ -552,6 +560,8 @@ install_brave() {
   else
     echo "  >> brave-browser is already installed <<"
   fi
+
+  apply_dotfiles brave
 }
 
 install_spotify() {
@@ -605,6 +615,8 @@ install_mmex() {
   else
     echo "  >> mmex is already installed <<"
   fi
+
+  apply_dotfiles mmex
 }
 
 configure_zsh() {
