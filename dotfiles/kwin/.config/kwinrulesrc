@@ -1,5 +1,5 @@
 [1]
-Description=D4 - WhatsApp
+Description=D4 - Thunderbird
 desktops=e55bf19e-76c4-4361-9045-b6c5f0eab873
 desktopsrule=2
 fsplevel=4
@@ -11,12 +11,12 @@ positionrule=3
 size=1282,705
 sizerule=3
 types=1
-wmclass=brave-web.whatsapp.com__-Default
+wmclass=thunderbird
 wmclasscomplete=false
 wmclassmatch=1
 
 [2]
-Description=D4 - Thunderbird
+Description=D4 - WhatsApp
 desktops=e55bf19e-76c4-4361-9045-b6c5f0eab873
 desktopsrule=2
 fsplevel=4
@@ -28,12 +28,12 @@ positionrule=3
 size=1282,659
 sizerule=3
 types=1
-wmclass=thunderbird
+wmclass=brave-web.whatsapp.com__-Default
 wmclasscomplete=false
 wmclassmatch=1
 
 [3]
-Description=D4 - Teams UOWN
+Description=D4 - Ferdium
 desktops=e55bf19e-76c4-4361-9045-b6c5f0eab873
 desktopsrule=2
 fsplevel=4
@@ -42,31 +42,14 @@ ignoregeometry=true
 ignoregeometryrule=2
 position=1302,10
 positionrule=3
-size=1248,705
+size=1248,1374
 sizerule=3
 types=1
-wmclass=chrome-teams.microsoft.com__-Profile_2
+wmclass=ferdium
 wmclasscomplete=false
 wmclassmatch=1
 
 [4]
-Description=D4 - Teams GOW
-desktops=e55bf19e-76c4-4361-9045-b6c5f0eab873
-desktopsrule=2
-fsplevel=4
-fsplevelrule=2
-ignoregeometry=true
-ignoregeometryrule=2
-position=1302,725
-positionrule=3
-size=1248,659
-sizerule=3
-types=1
-wmclass=chrome-teams.microsoft.com__-Default
-wmclasscomplete=false
-wmclassmatch=1
-
-[5]
 Description=D5 - Spotify
 desktops=7e453237-119c-4446-a733-d6e9e7b0fcf6
 desktopsrule=2
@@ -77,10 +60,10 @@ maximizehorizrule=3
 maximizevert=true
 maximizevertrule=3
 types=1
-wmclass=brave-open.spotify.com__-Default
+wmclass=Spotify
 wmclasscomplete=false
 wmclassmatch=1
 
 [General]
-count=5
-rules=1,2,3,4,5
+count=4
+rules=1,2,3,4
