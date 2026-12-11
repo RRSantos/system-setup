@@ -40,7 +40,7 @@ is_appimage_installed() {
 }
 
 apply_dotfiles() {
-  stow -d "$HOME/system-setup/dotfiles" -t "$HOME" "$@"
+  stow --no-folding -d "$HOME/system-setup/dotfiles" -t "$HOME" "$@"
 }
 
 # DEV CLI
@@ -388,6 +388,8 @@ install_vscode() {
   else
     echo "  >> vscode is already installed <<"
   fi
+
+  apply_dotfiles vscode
 }
 
 install_sql_beekeeper() {
@@ -905,6 +907,8 @@ install_codium() {
   else
     echo "  >> codium is already installed <<"
   fi
+
+  apply_dotfiles vscodium
 }
 
 install_neovim() {
