@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Spotify Web
+Comment=Spotify Web Player
+Exec=/usr/bin/brave-browser-stable --ozone-platform=wayland --use-gl=angle --use-angle=gl --disable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan --profile-directory=Default --app=https://open.spotify.com/
+Icon=spotify-web
+Type=Application
+Terminal=false
+Categories=Audio;Music;

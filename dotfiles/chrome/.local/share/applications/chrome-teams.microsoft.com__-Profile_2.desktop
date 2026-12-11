@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Teams UOWN
+Comment=Microsoft Teams - UOWN
+Exec=/usr/bin/google-chrome-stable --ozone-platform=wayland --use-gl=angle --use-angle=gl --disable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan --password-store=gnome-libsecret --profile-directory="Profile 2" --app=https://teams.microsoft.com/
+Icon=teams-web
+Type=Application
+Terminal=false
+Categories=Network;InstantMessaging;

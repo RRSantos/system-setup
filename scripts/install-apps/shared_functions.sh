@@ -342,6 +342,19 @@ install_chatgpt_desktop() {
   fi
 }
 
+install_codex() {
+    local force="${1:-false}"
+
+    if command -v codex >/dev/null 2>&1 && [[ "$force" != "true" ]]; then
+        echo "Codex CLI is already installed."
+        return 0
+    fi
+
+    echo "Installing Codex CLI..."
+
+    curl -fsSL https://chatgpt.com/codex/install.sh | sh
+}
+
 install_vscode() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists code; then
@@ -1085,3 +1098,52 @@ install_glab() {
 }
 
 
+install_spotify_player() {
+    local force="${1:-false}"
+
+    if ! dpkg -s pipewire-alsa >/dev/null 2>&1; then
+        echo ">> Installing PipeWire ALSA support <<"
+        sudo apt install -y pipewire-alsa || return 1
+    fi
+
+    if [[ "$force" == "true" ]] || ! command_exists spotify_player; then
+        echo ">> Installing spotify-player <<"
+
+        (
+            set -e
+
+            local version
+            local asset="spotify_player-x86_64-unknown-linux-gnu"
+            local tmp_dir
+            local url
+
+            version=$(curl -fsSL \
+                https://api.github.com/repos/aome510/spotify-player/releases/latest |
+                jq -er '.tag_name')
+
+            url="https://github.com/aome510/spotify-player/releases/download/${version}"
+
+            tmp_dir=$(mktemp -d)
+            trap 'rm -rf "$tmp_dir"' EXIT
+
+            cd "$tmp_dir"
+
+            curl -fsSLO "${url}/${asset}.tar.gz"
+            curl -fsSLO "${url}/${asset}.sha256"
+
+            sha256sum -c "${asset}.sha256"
+
+            tar -xzf "${asset}.tar.gz"
+
+            mkdir -p "$HOME/.local/bin"
+
+            install -m 755 \
+                "$(find . -type f -name spotify_player -print -quit)" \
+                "$HOME/.local/bin/spotify_player"
+
+            echo ">> spotify-player ${version} installed successfully <<"
+        ) || return 1
+    else
+        echo ">> spotify-player is already installed <<"
+    fi
+}

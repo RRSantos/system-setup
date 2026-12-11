@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Thunderbird
+Exec=/usr/bin/thunderbird
+Icon=thunderbird
+Type=Application
+Terminal=false

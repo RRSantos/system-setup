@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=WhatsApp
+Comment=WhatsApp Web
+Exec=/usr/bin/brave-browser-stable --ozone-platform=wayland --use-gl=angle --use-angle=gl --disable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan --profile-directory=Default --app=https://web.whatsapp.com/
+Icon=whatsapp-web
+Type=Application
+Terminal=false
+Categories=Network;InstantMessaging;
