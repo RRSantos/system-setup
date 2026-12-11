@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Spotify Web
 Comment=Spotify Web Player
-Exec=/usr/bin/brave-browser-stable --ozone-platform=wayland --use-gl=angle --use-angle=gl --disable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan --profile-directory=Default --app=https://open.spotify.com/
+Exec=/usr/bin/brave-browser-stable --ozone-platform=wayland --use-gl=angle --use-angle=gl --force-gpu-mem-available-mb=512 --force-gpu-mem-discardable-limit-mb=128 --disable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan --profile-directory=Default --app=https://open.spotify.com/
 Icon=spotify-web
 Type=Application
 Terminal=false
