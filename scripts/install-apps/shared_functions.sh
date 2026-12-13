@@ -45,6 +45,15 @@ apply_dotfiles() {
 
 # DEV CLI
 
+install_nodejs() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists node || ! command_exists npm; then
+    sudo apt update && sudo apt install -y nodejs npm
+  else
+    echo "  >> node and npm are already installed <<"
+  fi
+}
+
 install_go() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists go; then
@@ -86,6 +95,16 @@ install_lazygit() {
     rm -rf "$install_tmp"
   else
     echo "  >> lazygit is already installed <<"
+  fi
+}
+
+install_devcontainer() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists devcontainer; then
+    local DEVCONTAINER_VERSION="0.91.0"
+    npm install --global --prefix "$HOME/.local" "@devcontainers/cli@${DEVCONTAINER_VERSION}"
+  else
+    echo "  >> devcontainer CLI is already installed <<"
   fi
 }
 
