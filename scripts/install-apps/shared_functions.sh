@@ -782,6 +782,38 @@ install_kitty() {
   fi
 }
 
+install_wezterm() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists wezterm; then
+    local keyring="/usr/share/keyrings/wezterm-fury.gpg"
+    local source_file="/etc/apt/sources.list.d/wezterm.sources"
+
+    if ! command_exists curl || ! command_exists gpg; then
+      sudo apt update && sudo apt install -y ca-certificates curl gnupg || return 1
+    fi
+
+    if [[ ! -s "$keyring" ]]; then
+      curl -fsSL https://apt.fury.io/wez/gpg.key | sudo gpg --dearmor --yes -o "$keyring" || return 1
+      sudo chmod 0644 "$keyring" || return 1
+    fi
+
+    if [[ ! -e "$source_file" ]]; then
+      printf "%s\n" \
+        "Types: deb" \
+        "URIs: https://apt.fury.io/wez/" \
+        "Suites: *" \
+        "Components: *" \
+        "Signed-By: $keyring" | sudo tee "$source_file" >/dev/null || return 1
+    fi
+
+    sudo apt update && sudo apt install -y wezterm || return 1
+  else
+    echo "  >> wezterm is already installed <<"
+  fi
+
+  apply_dotfiles wezterm
+}
+
 install_flameshot() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists flameshot; then
