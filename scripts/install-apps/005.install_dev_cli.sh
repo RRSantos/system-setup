@@ -23,4 +23,5 @@ install_k6
 install_terraform
 install_terragrunt
 install_neovim
+install_lazygit
 # install_trivy

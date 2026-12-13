@@ -57,6 +57,38 @@ install_go() {
   fi
 }
 
+install_lazygit() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists lazygit; then
+    local LAZYGIT_VERSION="0.68.0"
+    local lazygit_arch
+    case "$(uname -m)" in
+      x86_64) lazygit_arch="x86_64" ;;
+      aarch64) lazygit_arch="arm64" ;;
+      *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
+    esac
+
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local archive="${install_tmp}/lazygit.tar.gz"
+    if ! curl -fL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${lazygit_arch}.tar.gz" -o "$archive"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! tar -xzf "$archive" -C "$install_tmp" lazygit; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! sudo install -o root -g root -m 0755 "$install_tmp/lazygit" /usr/local/bin/lazygit; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> lazygit is already installed <<"
+  fi
+}
+
 install_gke_gcloud_auth_plugin() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists gke-gcloud-auth-plugin; then
@@ -914,7 +946,7 @@ install_codium() {
 install_neovim() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists /opt/nvim-linux-x86_64/bin/nvim; then
-    NEOVIM_VERSION=0.11.5
+    NEOVIM_VERSION=0.13.0
     NEOVIM_PACKAGE_NAME=nvim-linux-x86_64.tar.gz
 
     curl -L "https://github.com/neovim/neovim/releases/download/v${NEOVIM_VERSION}/${NEOVIM_PACKAGE_NAME}" -o "${NEOVIM_PACKAGE_NAME}"
