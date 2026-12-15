@@ -1,3 +1,12 @@
 {
     "disable-hardware-acceleration": true
+,
+
+	// Allows to disable crash reporting.
+	// Should restart the app if the value is changed.
+	"enable-crash-reporter": true,
+
+	// Unique id used for correlating crash reports sent from this instance.
+	// Do not edit this value.
+	"crash-reporter-id": "45cf9066-f3b1-48e2-b62d-dc72f4373b0d"
 }
