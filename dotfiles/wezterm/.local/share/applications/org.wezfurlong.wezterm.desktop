@@ -5,7 +5,7 @@ Keywords=shell;prompt;command;commandline;cmd;
 Icon=org.wezfurlong.wezterm
 StartupWMClass=org.wezfurlong.wezterm
 TryExec=/usr/bin/wezterm
-Exec=/usr/bin/env __NV_DISABLE_EXPLICIT_SYNC=1 /usr/bin/wezterm start --cwd .
+Exec=/usr/bin/wezterm start --cwd .
 Type=Application
 Categories=System;TerminalEmulator;
 Terminal=false
