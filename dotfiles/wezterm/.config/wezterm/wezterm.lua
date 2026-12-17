@@ -38,33 +38,48 @@ config.audible_bell = "SystemBeep"
 
 -- Tab bar
 config.enable_tab_bar = true
-config.hide_tab_bar_if_only_one_tab = false
-config.use_fancy_tab_bar = false
+config.hide_tab_bar_if_only_one_tab = true
+config.tab_bar_at_bottom = false
+config.use_fancy_tab_bar = true
+config.tab_max_width = 48
+
+config.window_frame = {
+	font = wezterm.font("RobotoMono Nerd Font", { weight = "Regular" }),
+	font_size = 10.0,
+}
 
 -- Window appearance
-config.window_background_opacity = 0.8
+config.window_decorations = "RESIZE"
+config.window_background_opacity = 0.87
+config.colors = {
+	background = "#11111b",
+}
 
 config.window_padding = {
-	left = "5pt",
-	right = "5pt",
-	top = "0pt",
-	bottom = "0pt",
+	left = "10pt",
+	right = "10pt",
+	top = "10pt",
+	bottom = "10pt",
 }
 
 -- Initial window size
-config.initial_cols = 80
-config.initial_rows = 25
+-- config.initial_cols = 80
+-- config.initial_rows = 25
 
 -- Inactive panes
-config.inactive_pane_hsb = {
-	saturation = 1.0,
-	brightness = 0.5,
-}
+--config.inactive_pane_hsb = {
+--	saturation = 1.0,
+--	brightness = 0.5,
+--}
 
 -- Colors
-local colors = wezterm.color.get_default_colors()
-colors.split = "#33ff77"
-config.colors = colors
+config.color_scheme = "Catppuccin Frappe"
+--config.color_scheme = "Gruvbox Dark (Gogh)"
+--config.color_scheme = "Monokai (terminal.sexy)"
+--config.color_scheme = "Tartan (terminal.sexy)"
+--local colors = wezterm.color.get_default_colors()
+--colors.split = "#33ff77"
+--requireconfig.colors = colors
 
 -- Clipboard shortcuts
 config.keys = {

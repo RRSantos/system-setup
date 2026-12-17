@@ -711,11 +711,6 @@ configure_dotfiles() {
   fi
   stow -d ~/system-setup/dotfiles -t ~/ zsh
 
-  if [[ -f ~/.p10k.zsh ]]; then
-    rm ~/.p10k.zsh
-  fi
-  stow -d ~/system-setup/dotfiles -t ~/ p10k
-
   if [[ -f ~/.gitconfig ]]; then
     rm ~/.gitconfig
   fi
@@ -726,6 +721,29 @@ configure_dotfiles() {
   fi
   mkdir -p ~/.local/share/applications
   stow -d ~/system-setup/dotfiles -t ~/ kitty
+}
+
+install_starship() {
+  local force="${1:-false}"
+  local starship_version="v1.27.0"
+  if [[ "$force" == "true" ]] || ! command_exists starship; then
+    local install_script
+    install_script="$(mktemp)" || return 1
+    mkdir -p "$HOME/.local/bin" || { rm -f "$install_script"; return 1; }
+    if ! curl -fsSL https://starship.rs/install.sh -o "$install_script"; then
+      rm -f "$install_script"
+      return 1
+    fi
+    if ! sh "$install_script" --yes --bin-dir "$HOME/.local/bin" --version "$starship_version"; then
+      rm -f "$install_script"
+      return 1
+    fi
+    rm -f "$install_script"
+  else
+    echo "  >> Starship is already installed <<"
+  fi
+
+  apply_dotfiles zsh
 }
 
 install_powerlevel10k() {

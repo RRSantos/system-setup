@@ -12,8 +12,8 @@ configure_zsh
 #dotfiles
 configure_dotfiles
 
-## powerlevel10k
-install_powerlevel10k
+## Starship prompt
+install_starship
 
 ## Install fonts
 install_fonts

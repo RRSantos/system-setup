@@ -49,6 +49,18 @@ wmclass=ferdium
 wmclasscomplete=false
 wmclassmatch=1
 
+[3e72a47d-595b-44ba-a47a-a63bf86c3df8]
+Description=wezterm maximized
+ignoregeometry=true
+ignoregeometryrule=2
+position=25,25
+positionrule=3
+size=2510,1344
+sizerule=3
+wmclass=org.wezfurlong.wezterm org.wezfurlong.wezterm
+wmclasscomplete=true
+wmclassmatch=1
+
 [4]
 Description=D5 - Spotify
 desktops=7e453237-119c-4446-a733-d6e9e7b0fcf6
@@ -65,5 +77,5 @@ wmclasscomplete=false
 wmclassmatch=1
 
 [General]
-count=4
-rules=1,2,3,4
+count=5
+rules=1,2,3,4,3e72a47d-595b-44ba-a47a-a63bf86c3df8
