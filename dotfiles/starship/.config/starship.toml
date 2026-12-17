@@ -10,6 +10,7 @@ $directory\
 $git_branch\
 $git_status\
 [](fg:color_aqua bg:color_blue)\
+$dotnet\
 $c\
 $cpp\
 $rust\
@@ -58,7 +59,6 @@ style = "bg:color_orange fg:color_fg0"
 [os.symbols]
 Windows = "󰍲 "
 Ubuntu = "  "
-#Ubuntu2 = "󰕈 "
 SUSE = " "
 Raspbian = "󰐿 "
 Mint = "󰣭 "
@@ -89,7 +89,7 @@ format = '[$user ]($style)'
 [directory]
 style = "fg:color_fg0 bg:color_yellow"
 format = "[ $path ]($style)"
-truncation_length = 7
+truncation_length = 3
 truncation_symbol = "…/"
 
 [directory.substitutions]
@@ -175,7 +175,6 @@ format = '[[ $symbol( $version)( \($virtualenv\)) ](fg:color_fg0 bg:color_blue)]
 
 [gcloud]
 symbol="󱇶 "
-#format = '[ $symbol $account(@$domain)( \($project\) )]($style)'
 format = '[ $symbol $project ]($style)'
 style = 'bg:color_aqua'
 
@@ -191,7 +190,9 @@ style = "bold color_aqua"
 format = '[$symbol$context]($style)'
 
 [dotnet]
-symbol = " "
+symbol = "󰪮 "
+style = "bg:color_blue"
+format='[ $symbol ($version)(🎯 $tfm ) ]($style)'
 
 [conda]
 style = "bold color_green"
