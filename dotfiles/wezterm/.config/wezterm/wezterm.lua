@@ -73,9 +73,9 @@ config.window_padding = {
 --}
 
 -- Colors
-config.color_scheme = "Catppuccin Frappe"
+--config.color_scheme = "Catppuccin Frappe"
 --config.color_scheme = "Gruvbox Dark (Gogh)"
---config.color_scheme = "Monokai (terminal.sexy)"
+config.color_scheme = "Monokai (terminal.sexy)"
 --config.color_scheme = "Tartan (terminal.sexy)"
 --local colors = wezterm.color.get_default_colors()
 --colors.split = "#33ff77"
