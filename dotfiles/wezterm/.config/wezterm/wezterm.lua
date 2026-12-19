@@ -50,7 +50,7 @@ config.window_frame = {
 
 -- Window appearance
 config.window_decorations = "RESIZE"
-config.window_background_opacity = 0.87
+config.window_background_opacity = 0.85
 config.colors = {
 	background = "#11111b",
 }
@@ -77,9 +77,6 @@ config.inactive_pane_hsb = {
 --config.color_scheme = "Gruvbox Dark (Gogh)"
 config.color_scheme = "Monokai (terminal.sexy)"
 --config.color_scheme = "Tartan (terminal.sexy)"
---local colors = wezterm.color.get_default_colors()
---colors.split = "#33ff77"
---requireconfig.colors = colors
 
 -- Clipboard shortcuts
 config.keys = {
