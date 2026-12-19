@@ -50,7 +50,7 @@ config.window_frame = {
 
 -- Window appearance
 config.window_decorations = "RESIZE"
-config.window_background_opacity = 0.85
+config.window_background_opacity = 0.83
 config.colors = {
 	background = "#11111b",
 }
