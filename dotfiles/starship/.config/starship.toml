@@ -25,9 +25,7 @@ $python\
 [](fg:color_blue)\
 $conda\
 $pixi\
-$line_break$character"""
-
-right_format = """\
+$fill\
 [](color_blue)\
 $kubernetes\
 [](fg:color_blue bg:color_aqua)\
@@ -36,9 +34,15 @@ $gcloud\
 $cmd_duration\
 [](fg:color_yellow bg:color_orange)\
 $time\
-[](color_orange)"""
+[](color_orange)\
+$line_break$character"""
+
 
 palette = 'gruvbox_dark'
+
+[fill]
+symbol = " "
+style = "fg:color_bg3"
 
 [palettes.gruvbox_dark]
 color_fg0 = '#fbf1c7'
@@ -218,8 +222,9 @@ disabled = false
 
 [character]
 disabled = false
-success_symbol = '[](bold fg:color_green)'
-error_symbol = '[](bold fg:color_red)'
+#success_symbol = '[](bold fg:color_aqua)'
+success_symbol = '[  ](bold fg:color_fg0)'
+error_symbol = '[     ](bold fg:color_red)[  ](bold fg:color_fg0)'
 vimcmd_symbol = '[](bold fg:color_green)'
 vimcmd_replace_one_symbol = '[](bold fg:color_purple)'
 vimcmd_replace_symbol = '[](bold fg:color_purple)'
