@@ -28,5 +28,7 @@ install_lazygit
 install_lazydocker
 install_ripgrep
 install_fd_find
+install_tldr
+install_duf
 install_devcontainer
 # install_trivy

@@ -2,6 +2,22 @@ command_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
+remove_older_apt_package() {
+  local package="$1"
+  local upstream_version="$2"
+  local package_status
+  local package_version
+
+  package_status="$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)"
+  if [[ "$package_status" == "install ok installed" ]]; then
+    package_version="$(dpkg-query -W -f='${Version}' "$package")"
+    if dpkg --compare-versions "$package_version" lt "$upstream_version"; then
+      echo "  >> removing older APT package ${package} (${package_version}) <<"
+      sudo apt remove -y "$package" || return 1
+    fi
+  fi
+}
+
 is_flatpak_installed() {
   # Verifica se um argumento foi fornecido
   if [ -z "$1" ]; then
@@ -70,17 +86,11 @@ install_lazygit() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists lazygit; then
     local LAZYGIT_VERSION="0.68.0"
-    local lazygit_arch
-    case "$(uname -m)" in
-      x86_64) lazygit_arch="x86_64" ;;
-      aarch64) lazygit_arch="arm64" ;;
-      *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
-    esac
 
     local install_tmp
     install_tmp="$(mktemp -d)" || return 1
     local archive="${install_tmp}/lazygit.tar.gz"
-    if ! curl -fL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_${lazygit_arch}.tar.gz" -o "$archive"; then
+    if ! curl -fL "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz" -o "$archive"; then
       rm -rf "$install_tmp"
       return 1
     fi
@@ -100,19 +110,14 @@ install_lazygit() {
 
 install_lazydocker() {
   local force="${1:-false}"
-  if [[ "$force" == "true" ]] || ! command_exists lazydocker; then
-    local LAZYDOCKER_VERSION="0.25.2"
-    local lazydocker_arch
-    case "$(uname -m)" in
-      x86_64) lazydocker_arch="x86_64" ;;
-      aarch64) lazydocker_arch="arm64" ;;
-      *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
-    esac
+  local LAZYDOCKER_VERSION="0.25.2"
+  remove_older_apt_package lazydocker "$LAZYDOCKER_VERSION" || return 1
 
+  if [[ "$force" == "true" ]] || ! command_exists lazydocker; then
     local install_tmp
     install_tmp="$(mktemp -d)" || return 1
     local archive="${install_tmp}/lazydocker.tar.gz"
-    if ! curl -fL "https://github.com/jesseduffield/lazydocker/releases/download/v${LAZYDOCKER_VERSION}/lazydocker_${LAZYDOCKER_VERSION}_Linux_${lazydocker_arch}.tar.gz" -o "$archive"; then
+    if ! curl -fL "https://github.com/jesseduffield/lazydocker/releases/download/v${LAZYDOCKER_VERSION}/lazydocker_${LAZYDOCKER_VERSION}_Linux_x86_64.tar.gz" -o "$archive"; then
       rm -rf "$install_tmp"
       return 1
     fi
@@ -133,23 +138,23 @@ install_lazydocker() {
 install_ripgrep() {
   local force="${1:-false}"
   local RIPGREP_VERSION="16.0.0"
-  local installed_package
-  installed_package="$(dpkg-query -W -f='${Status}' ripgrep 2>/dev/null || true)"
+  local external_package_version="${RIPGREP_VERSION}-1"
+  remove_older_apt_package ripgrep "$external_package_version" || return 1
+  local rg_installed=false
+  if [[ -x "$HOME/.local/bin/rg" ]] || [[ -x /usr/local/bin/rg ]] ||
+    [[ "$(dpkg-query -W -f='${Status}' ripgrep 2>/dev/null || true)" == "install ok installed" ]]; then
+    rg_installed=true
+  fi
 
-  if [[ "$force" == "true" ]] || [[ "$installed_package" != "install ok installed" ]]; then
-    if [[ "$(dpkg --print-architecture)" != "amd64" ]]; then
-      echo "Unsupported architecture for the upstream ripgrep .deb: $(dpkg --print-architecture)" >&2
-      return 1
-    fi
-
+  if [[ "$force" == "true" ]] || [[ "$rg_installed" != "true" ]]; then
     local install_tmp
     install_tmp="$(mktemp -d)" || return 1
-    local package="${install_tmp}/ripgrep_${RIPGREP_VERSION}-1_amd64.deb"
+    local package="${install_tmp}/ripgrep_${external_package_version}_amd64.deb"
     if ! curl -fL "https://github.com/BurntSushi/ripgrep/releases/download/${RIPGREP_VERSION}/ripgrep_${RIPGREP_VERSION}-1_amd64.deb" -o "$package"; then
       rm -rf "$install_tmp"
       return 1
     fi
-    if ! sudo apt install -y "$package"; then
+    if ! sudo dpkg -i "$package"; then
       rm -rf "$install_tmp"
       return 1
     fi
@@ -162,35 +167,19 @@ install_ripgrep() {
 install_fd_find() {
   local force="${1:-false}"
   local FD_VERSION="10.5.2"
-  local fd_target
-  local fd_sha256
   local fd_binary="$HOME/.local/bin/fdfind"
   local fd_installed=false
-  if [[ -x "$fd_binary" ]] || command_exists fdfind; then
+  remove_older_apt_package fd-find "$FD_VERSION" || return 1
+  if [[ -x "$fd_binary" ]] || [[ -x /usr/local/bin/fdfind ]] ||
+    [[ "$(dpkg-query -W -f='${Status}' fd-find 2>/dev/null || true)" == "install ok installed" ]]; then
     fd_installed=true
   fi
 
   if [[ "$force" == "true" ]] || [[ "$fd_installed" != "true" ]]; then
-    if [[ "$(uname -m)" == "x86_64" ]]; then
-      fd_target="x86_64"
-      fd_sha256="985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28"
-    elif [[ "$(uname -m)" == "aarch64" ]]; then
-      fd_target="aarch64"
-      fd_sha256="4b144f38bd7352cd4c95020b58e8e575476e60edcdf1dc5e0733e3d01efba6dd"
-    else
-      echo "Unsupported architecture: $(uname -m)" >&2
-      return 1
-    fi
-
     local install_tmp
     install_tmp="$(mktemp -d)" || return 1
-    local archive="${install_tmp}/fd-v${FD_VERSION}-${fd_target}-unknown-linux-gnu.tar.gz"
+    local archive="${install_tmp}/fd-v${FD_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
     if ! curl -fL "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/$(basename "$archive")" -o "$archive"; then
-      rm -rf "$install_tmp"
-      return 1
-    fi
-    if ! printf '%s  %s\n' "$fd_sha256" "$archive" | sha256sum --check --status; then
-      echo "Checksum verification failed for fd ${FD_VERSION}" >&2
       rm -rf "$install_tmp"
       return 1
     fi
@@ -198,7 +187,7 @@ install_fd_find() {
       rm -rf "$install_tmp"
       return 1
     fi
-    local extracted_binary="${install_tmp}/fd-v${FD_VERSION}-${fd_target}-unknown-linux-gnu/fd"
+    local extracted_binary="${install_tmp}/fd-v${FD_VERSION}-x86_64-unknown-linux-gnu/fd"
     if [[ ! -x "$extracted_binary" ]]; then
       echo "fd binary was not found in the release archive" >&2
       rm -rf "$install_tmp"
@@ -211,6 +200,69 @@ install_fd_find() {
     rm -rf "$install_tmp"
   else
     echo "  >> fd-find is already installed <<"
+  fi
+}
+
+install_tldr() {
+  local force="${1:-false}"
+  local TLDR_VERSION="1.9.1"
+  local tldr_binary="$HOME/.local/bin/tldr"
+  local tldr_installed=false
+  remove_older_apt_package tealdeer "$TLDR_VERSION" || return 1
+
+  if [[ -x "$tldr_binary" ]] || [[ -x /usr/local/bin/tldr ]] ||
+    [[ "$(dpkg-query -W -f='${Status}' tealdeer 2>/dev/null || true)" == "install ok installed" ]]; then
+    tldr_installed=true
+  fi
+
+  if [[ "$force" == "true" ]] || [[ "$tldr_installed" != "true" ]]; then
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local asset="tealdeer-linux-x86_64-musl"
+    local binary_url="https://github.com/tealdeer-rs/tealdeer/releases/download/v${TLDR_VERSION}/${asset}"
+    if ! curl -fL "$binary_url" -o "${install_tmp}/${asset}"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! install -Dm 0755 "${install_tmp}/${asset}" "$tldr_binary"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> tldr is already installed <<"
+  fi
+}
+
+install_duf() {
+  local force="${1:-false}"
+  local DUF_VERSION="0.9.1"
+  local duf_installed=false
+  local duf_binary="$HOME/.local/bin/duf"
+  remove_older_apt_package duf "$DUF_VERSION" || return 1
+
+  if [[ -x "$duf_binary" ]] || [[ -x /usr/local/bin/duf ]] ||
+    [[ "$(dpkg-query -W -f='${Status}' duf 2>/dev/null || true)" == "install ok installed" ]]; then
+    duf_installed=true
+  fi
+
+  if [[ "$force" == "true" ]] || [[ "$duf_installed" != "true" ]]; then
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local package_name="duf_${DUF_VERSION}_linux_amd64.deb"
+    local release_url="https://github.com/muesli/duf/releases/download/v${DUF_VERSION}"
+    local package="${install_tmp}/${package_name}"
+    if ! curl -fL "${release_url}/${package_name}" -o "$package"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! sudo dpkg -i "$package"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> duf is already installed <<"
   fi
 }
 
