@@ -25,5 +25,6 @@ install_terragrunt
 install_neovim
 install_nodejs
 install_lazygit
+install_lazydocker
 install_devcontainer
 # install_trivy

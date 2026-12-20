@@ -98,6 +98,38 @@ install_lazygit() {
   fi
 }
 
+install_lazydocker() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists lazydocker; then
+    local LAZYDOCKER_VERSION="0.25.2"
+    local lazydocker_arch
+    case "$(uname -m)" in
+      x86_64) lazydocker_arch="x86_64" ;;
+      aarch64) lazydocker_arch="arm64" ;;
+      *) echo "Unsupported architecture: $(uname -m)" >&2; return 1 ;;
+    esac
+
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local archive="${install_tmp}/lazydocker.tar.gz"
+    if ! curl -fL "https://github.com/jesseduffield/lazydocker/releases/download/v${LAZYDOCKER_VERSION}/lazydocker_${LAZYDOCKER_VERSION}_Linux_${lazydocker_arch}.tar.gz" -o "$archive"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! tar -xzf "$archive" -C "$install_tmp" lazydocker; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! sudo install -o root -g root -m 0755 "$install_tmp/lazydocker" /usr/local/bin/lazydocker; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> lazydocker is already installed <<"
+  fi
+}
+
 install_devcontainer() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists devcontainer; then
