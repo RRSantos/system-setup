@@ -131,3 +131,6 @@ source <(fzf --zsh)
 
 # Initialize the Starship prompt.
 eval "$(starship init zsh)"
+
+# Initialize zoxide directory jumping.
+eval "$(zoxide init zsh)"

@@ -3,7 +3,7 @@ echo "script dir: $SCRIPT_DIR"
 source "${SCRIPT_DIR}/shared_functions.sh"
 
 sudo apt update && sudo apt install -y git curl software-properties-common \
-  unzip apt-transport-https ca-certificates gnupg gnupg-agent
+  unzip apt-transport-https ca-certificates gnupg gnupg-agent jq
 
 install_k3d
 install_kind
@@ -30,4 +30,5 @@ install_ripgrep
 install_fd_find
 install_tldr
 install_duf
+install_zoxide
 install_devcontainer

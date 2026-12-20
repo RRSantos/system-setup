@@ -272,6 +272,40 @@ install_duf() {
   fi
 }
 
+install_zoxide() {
+  local force="${1:-false}"
+  local ZOXIDE_VERSION="0.11.0"
+  local zoxide_binary="$HOME/.local/bin/zoxide"
+  local package_status
+  remove_older_apt_package zoxide "$ZOXIDE_VERSION" || return 1
+
+  package_status="$(dpkg-query -W -f='${Status}' zoxide 2>/dev/null || true)"
+  if [[ "$force" == "true" ]] && [[ "$package_status" == "install ok installed" ]]; then
+    sudo apt remove -y zoxide || return 1
+  fi
+
+  if [[ "$force" == "true" ]] || ! command_exists zoxide; then
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local archive="${install_tmp}/zoxide-${ZOXIDE_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+    if ! curl -fL "https://github.com/ajeetdsouza/zoxide/releases/download/v${ZOXIDE_VERSION}/$(basename "$archive")" -o "$archive"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! tar -xzf "$archive" -C "$install_tmp" zoxide; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! install -Dm 0755 "${install_tmp}/zoxide" "$zoxide_binary"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> zoxide is already installed <<"
+  fi
+}
+
 install_devcontainer() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists devcontainer; then
@@ -1242,7 +1276,7 @@ install_batcat() {
 
 install_yazi() {
   local force="${1:-false}"
-  sudo apt update && sudo apt install ffmpeg 7zip jq poppler-utils fd-find ripgrep fzf zoxide imagemagick -y
+  sudo apt update && sudo apt install ffmpeg 7zip poppler-utils imagemagick -y
   if [[ "$force" == "true" ]] || ! command_exists yazi; then
     YAZI_VERSION="25.5.31"
     curl -L "https://github.com/sxyazi/yazi/releases/download/v${YAZI_VERSION}/yazi-x86_64-unknown-linux-gnu.zip" -o "yazi.zip"
