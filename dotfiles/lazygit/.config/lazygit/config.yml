@@ -1,0 +1,12 @@
+gui:
+  timeFormat: 2006-01-02
+  shortTimeFormat: 15:04:05
+
+git:
+  diffRenderers:
+    - command: delta --paging=never
+    - type: rawGit
+      args: [--color-words]
+      name: color-words
+    - type: rawGit # git's default diff
+      name: default

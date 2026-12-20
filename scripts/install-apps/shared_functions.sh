@@ -106,6 +106,12 @@ install_lazygit() {
   else
     echo "  >> lazygit is already installed <<"
   fi
+
+  if [[ -f ~/.config/lazygit/config.yml ]]; then
+    rm -rf ~/.config/lazygit/
+  fi
+  apply_dotfiles lazygit
+
 }
 
 install_lazydocker() {
@@ -562,16 +568,16 @@ install_chatgpt_desktop() {
 }
 
 install_codex() {
-    local force="${1:-false}"
+  local force="${1:-false}"
 
-    if command -v codex >/dev/null 2>&1 && [[ "$force" != "true" ]]; then
-        echo "Codex CLI is already installed."
-        return 0
-    fi
+  if command -v codex >/dev/null 2>&1 && [[ "$force" != "true" ]]; then
+    echo "Codex CLI is already installed."
+    return 0
+  fi
 
-    echo "Installing Codex CLI..."
+  echo "Installing Codex CLI..."
 
-    curl -fsSL https://chatgpt.com/codex/install.sh | sh
+  curl -fsSL https://chatgpt.com/codex/install.sh | sh
 }
 
 install_vscode() {
@@ -894,7 +900,10 @@ install_starship() {
   if [[ "$force" == "true" ]] || ! command_exists starship; then
     local install_script
     install_script="$(mktemp)" || return 1
-    mkdir -p "$HOME/.local/bin" || { rm -f "$install_script"; return 1; }
+    mkdir -p "$HOME/.local/bin" || {
+      rm -f "$install_script"
+      return 1
+    }
     if ! curl -fsSL https://starship.rs/install.sh -o "$install_script"; then
       rm -f "$install_script"
       return 1
@@ -1357,7 +1366,6 @@ install_rtk() {
   fi
 }
 
-
 install_glab() {
   local force="${1:-}"
 
@@ -1365,5 +1373,20 @@ install_glab() {
     sudo apt install glab
   else
     echo ">> glab is already installed <<"
+  fi
+}
+
+install_delta() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]] || ! command_exists delta; then
+    DELTA_VERSION="0.25.0"
+    PACKAGE_NAME="delta-${DELTA_VERSION}-x86_64-unknown-linux-gnu"
+    curl -L "https://github.com/dandavison/delta/releases/download/${DELTA_VERSION}/${PACKAGE_NAME}.tar.gz" -o "delta.tar.gz"
+    tar -C /tmp -xzf delta.tar.gz
+    sudo mv "/tmp/${PACKAGE_NAME}/delta" /usr/bin/delta
+    rm -rf "/tmp/${PACKAGE_NAME}/"
+    rm "delta.tar.gz"
+  else
+    echo "  >> delta is already installed <<"
   fi
 }
