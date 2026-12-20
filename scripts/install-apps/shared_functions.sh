@@ -130,6 +130,90 @@ install_lazydocker() {
   fi
 }
 
+install_ripgrep() {
+  local force="${1:-false}"
+  local RIPGREP_VERSION="16.0.0"
+  local installed_package
+  installed_package="$(dpkg-query -W -f='${Status}' ripgrep 2>/dev/null || true)"
+
+  if [[ "$force" == "true" ]] || [[ "$installed_package" != "install ok installed" ]]; then
+    if [[ "$(dpkg --print-architecture)" != "amd64" ]]; then
+      echo "Unsupported architecture for the upstream ripgrep .deb: $(dpkg --print-architecture)" >&2
+      return 1
+    fi
+
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local package="${install_tmp}/ripgrep_${RIPGREP_VERSION}-1_amd64.deb"
+    if ! curl -fL "https://github.com/BurntSushi/ripgrep/releases/download/${RIPGREP_VERSION}/ripgrep_${RIPGREP_VERSION}-1_amd64.deb" -o "$package"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! sudo apt install -y "$package"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> ripgrep is already installed <<"
+  fi
+}
+
+install_fd_find() {
+  local force="${1:-false}"
+  local FD_VERSION="10.5.2"
+  local fd_target
+  local fd_sha256
+  local fd_binary="$HOME/.local/bin/fdfind"
+  local fd_installed=false
+  if [[ -x "$fd_binary" ]] || command_exists fdfind; then
+    fd_installed=true
+  fi
+
+  if [[ "$force" == "true" ]] || [[ "$fd_installed" != "true" ]]; then
+    if [[ "$(uname -m)" == "x86_64" ]]; then
+      fd_target="x86_64"
+      fd_sha256="985e24041e9ef6e9a38e9e088743405dde23d7220aa96740f091862167d9ff28"
+    elif [[ "$(uname -m)" == "aarch64" ]]; then
+      fd_target="aarch64"
+      fd_sha256="4b144f38bd7352cd4c95020b58e8e575476e60edcdf1dc5e0733e3d01efba6dd"
+    else
+      echo "Unsupported architecture: $(uname -m)" >&2
+      return 1
+    fi
+
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local archive="${install_tmp}/fd-v${FD_VERSION}-${fd_target}-unknown-linux-gnu.tar.gz"
+    if ! curl -fL "https://github.com/sharkdp/fd/releases/download/v${FD_VERSION}/$(basename "$archive")" -o "$archive"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! printf '%s  %s\n' "$fd_sha256" "$archive" | sha256sum --check --status; then
+      echo "Checksum verification failed for fd ${FD_VERSION}" >&2
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! tar -xzf "$archive" -C "$install_tmp"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    local extracted_binary="${install_tmp}/fd-v${FD_VERSION}-${fd_target}-unknown-linux-gnu/fd"
+    if [[ ! -x "$extracted_binary" ]]; then
+      echo "fd binary was not found in the release archive" >&2
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if ! install -Dm 0755 "$extracted_binary" "$fd_binary"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    rm -rf "$install_tmp"
+  else
+    echo "  >> fd-find is already installed <<"
+  fi
+}
+
 install_devcontainer() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists devcontainer; then
@@ -733,15 +817,12 @@ configure_zsh() {
   else
     echo "  >> oh-my-zsh is already installed <<"
   fi
+
+  apply_dotfiles zsh
 }
 
 configure_dotfiles() {
   #git clone https://github.com/RRSantos/system-setup.git ~/system-setup
-
-  if [[ -f ~/.zshrc ]]; then
-    rm ~/.zshrc
-  fi
-  stow -d ~/system-setup/dotfiles -t ~/ zsh
 
   if [[ -f ~/.gitconfig ]]; then
     rm ~/.gitconfig
@@ -775,7 +856,6 @@ install_starship() {
     echo "  >> Starship is already installed <<"
   fi
 
-  apply_dotfiles zsh
 }
 
 install_powerlevel10k() {
