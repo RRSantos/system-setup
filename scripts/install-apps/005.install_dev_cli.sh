@@ -31,4 +31,5 @@ install_fd_find
 install_tldr
 install_duf
 install_zoxide
+install_wl_clipboard
 install_devcontainer

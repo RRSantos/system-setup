@@ -306,6 +306,17 @@ install_zoxide() {
   fi
 }
 
+install_wl_clipboard() {
+  local force="${1:-false}"
+  if [[ "$force" == "true" ]]; then
+    sudo apt install -y --reinstall wl-clipboard
+  elif ! command_exists wl-copy || ! command_exists wl-paste; then
+    sudo apt install -y wl-clipboard
+  else
+    echo "  >> wl-clipboard is already installed <<"
+  fi
+}
+
 install_devcontainer() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists devcontainer; then

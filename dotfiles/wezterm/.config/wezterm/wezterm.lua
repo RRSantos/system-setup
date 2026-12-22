@@ -83,7 +83,7 @@ config.keys = {
 	{
 		key = "c",
 		mods = "CTRL|SHIFT",
-		action = wezterm.action.CopyTo("Clipboard"),
+		action = wezterm.action.SendKey({ key = "c", mods = "CTRL|SHIFT" }),
 	},
 	{
 		key = "v",
