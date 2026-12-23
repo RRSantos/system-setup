@@ -317,6 +317,33 @@ install_wl_clipboard() {
   fi
 }
 
+install_heidisql() {
+  local force="${1:-false}"
+  local HEIDISQL_VERSION="12.23"
+  remove_older_apt_package heidisql "$HEIDISQL_VERSION" || return 1
+
+  if [[ "$force" == "true" ]] || ! command_exists heidisql; then
+    local install_tmp
+    install_tmp="$(mktemp -d)" || return 1
+    local package="${install_tmp}/heidisql_${HEIDISQL_VERSION}_amd64.deb"
+    local package_url="https://github.com/HeidiSQL/HeidiSQL/releases/download/v${HEIDISQL_VERSION}/heidisql_${HEIDISQL_VERSION}_amd64.deb"
+    if ! curl -fL "$package_url" -o "$package"; then
+      rm -rf "$install_tmp"
+      return 1
+    fi
+    if [[ "$force" == "true" ]]; then
+      sudo apt install -y --reinstall "$package"
+    else
+      sudo apt install -y "$package"
+    fi
+    local install_status=$?
+    rm -rf "$install_tmp"
+    return "$install_status"
+  else
+    echo "  >> heidisql is already installed <<"
+  fi
+}
+
 install_devcontainer() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists devcontainer; then
