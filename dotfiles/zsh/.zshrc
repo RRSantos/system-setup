@@ -112,6 +112,7 @@ alias tf="terraform"
 alias gc="gcloud"
 alias v="nvim"
 alias e="nvim"
+alias n="nvim"
 alias gitclean="~/system-setup/scripts/dev/git/clean-local-branches.sh"
 alias gitsync="~/system-setup/scripts/dev/git/sync-repos.sh"
 alias ls="eza --icons=auto --git"
@@ -121,8 +122,10 @@ alias bat="batcat"
 alias batn="batcat --number"
 alias lg="lazygit"
 alias fd=fdfind
+alias c=clear
 export FZF_DEFAULT_OPTS="--height ~40% --layout reverse --border"
 export BAT_STYLE="changes,header"
+
 
 source <(fzf --zsh)
 
