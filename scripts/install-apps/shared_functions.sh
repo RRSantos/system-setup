@@ -85,7 +85,7 @@ install_go() {
 install_lazygit() {
   local force="${1:-false}"
   if [[ "$force" == "true" ]] || ! command_exists lazygit; then
-    local LAZYGIT_VERSION="0.68.0"
+    local LAZYGIT_VERSION="0.69.0"
 
     local install_tmp
     install_tmp="$(mktemp -d)" || return 1
